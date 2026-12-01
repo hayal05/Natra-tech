@@ -1,25 +1,34 @@
 {% extends "base.html" %}
 {% block title %}About — {{ company.name }}{% endblock %}
 {% block description %}A technology company building useful, scalable and memorable digital products.{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/inner-pages.css', v='20261107a') }}">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/inner-pages.css', v='20261107a') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/about-page.css', v='20261201a') }}">{% endblock %}
 {% block content %}
-<section class="section page-top nt-inner-hero nt-about-hero" aria-labelledby="about-title">
-  <div class="container nt-about-hero-grid">
-    <div>
-      <span class="label">Who we are</span>
+<section class="section page-top nt-inner-hero nt-about-hero-v2" aria-labelledby="about-title">
+  <div class="container nt-about-hero-grid nt-about-hero-grid-v2">
+    <div class="nt-about-copy">
+      <span class="label">NATRA TECHNOLOGY / WHO WE ARE</span>
       <h1 id="about-title">{{ content.about_title }} <span class="accent">{{ content.about_accent }}</span></h1>
       <p class="lead">{{ content.about_description }}</p>
-      <a class="btn nt-inner-action" href="/contact">Work with us <span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="btn btn-solid nt-inner-action" href="/contact">Work with us <span class="arrow" aria-hidden="true">↗</span></a>
     </div>
-    {% if content.about_image %}
-    <div class="nt-about-hero-media">
+    <div class="nt-about-visual" aria-label="Abstract Natra Technology brand artwork" role="img">
+      {% if content.about_image %}
       <img src="{{ content.about_image }}" alt="Natra Technology company photo" loading="eager">
+      {% else %}
+      <div class="nt-about-art">
+        <span class="nt-about-art-ring nt-about-art-ring-one"></span>
+        <span class="nt-about-art-ring nt-about-art-ring-two"></span>
+        <span class="nt-about-art-core">N<span>.</span></span>
+        <span class="nt-about-art-caption">IDEAS INTO IMPACT</span>
+      </div>
+      {% endif %}
+      <span class="nt-about-visual-index">01 — NATRA / EST.</span>
     </div>
-    {% endif %}
   </div>
+  <div class="container nt-about-scroll-note"><span></span> A little about us</div>
 </section>
 {% if content.stats %}
-<section class="strip nt-about-stats" aria-label="Company highlights">
+<section class="strip nt-about-stats nt-about-stats-v2" aria-label="Company highlights">
   <div class="container strip-inner">
     {% for stat in content.stats %}
     <div><b class="accent">{{ stat.value }}</b><span class="muted">{{ stat.label }}</span></div>
@@ -27,36 +36,40 @@
   </div>
 </section>
 {% endif %}
-<section class="section nt-about-purpose" aria-labelledby="purpose-title">
+<section class="section nt-about-purpose nt-about-purpose-v2" aria-labelledby="purpose-title">
   <div class="container">
-    <div class="nt-inner-section-heading">
-      <span class="label">Our direction</span>
-      <h2 id="purpose-title">What drives us.</h2>
+    <div class="nt-about-section-intro">
+      <span class="label">OUR DIRECTION / 02</span>
+      <h2 id="purpose-title">What drives <span class="accent">us.</span></h2>
+      <p class="muted">A clear purpose shapes the work we choose, the way we build, and the impact we aim to create.</p>
     </div>
     <div class="nt-about-purpose-grid">
-      <article class="nt-purpose-card reveal">
-        <span class="nt-purpose-index">01 / Mission</span>
+      <article class="nt-purpose-card nt-purpose-card-v2">
+        <span class="nt-purpose-index">01 / MISSION</span>
         <h3>{{ content.mission_title }}</h3>
         <p class="muted">{{ content.mission_description }}</p>
+        <span class="gold-line" aria-hidden="true"></span>
       </article>
-      <article class="nt-purpose-card reveal">
-        <span class="nt-purpose-index">02 / Vision</span>
+      <article class="nt-purpose-card nt-purpose-card-v2">
+        <span class="nt-purpose-index">02 / VISION</span>
         <h3>{{ content.vision_title }}</h3>
         <p class="muted">{{ content.vision_description }}</p>
+        <span class="gold-line" aria-hidden="true"></span>
       </article>
     </div>
   </div>
 </section>
 {% if content.values %}
-<section class="section nt-about-values" aria-labelledby="values-title">
+<section class="section nt-about-values nt-about-values-v2" aria-labelledby="values-title">
   <div class="container">
-    <div class="nt-inner-section-heading">
-      <span class="label">Our principles</span>
-      <h2 id="values-title">Our values.</h2>
+    <div class="nt-about-section-intro nt-about-values-intro">
+      <span class="label">THE WAY WE WORK / 03</span>
+      <h2 id="values-title">Our values<span class="accent">.</span></h2>
+      <p class="muted">The principles behind every product, partnership, and experience.</p>
     </div>
     <div class="nt-value-grid">
       {% for value in content.values %}
-      <article class="nt-value-card reveal">
+      <article class="nt-value-card nt-value-card-v2">
         <span class="nt-purpose-index">{{ "%02d"|format(loop.index) }}</span>
         <h3>{{ value.title }}</h3>
         <p class="muted">{{ value.description }}</p>
