@@ -20,46 +20,50 @@
   "email": company.email,
   "telephone": company.phone
 }|tojson }}</script>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/homepage.css', v='20261107a') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/homepage.css', v='20261201a') }}">
 {% endblock %}
 {% block content %}
 <section class="hero home-hero" aria-labelledby="home-title">
-  <div class="container hero-grid home-hero-grid">
-    <div class="hero-copy home-hero-copy">
-      <span class="label">{{ content.hero_label }}</span>
+  <div class="home-hero-grid container">
+    <div class="home-hero-copy">
+      <span class="home-eyebrow"><i aria-hidden="true"></i>{{ content.hero_label }}</span>
       <h1 id="home-title">{{ content.hero_title }} <span class="accent">{{ content.hero_accent }}</span></h1>
       <p class="lead">{{ content.hero_description }}</p>
       <div class="home-hero-actions">
-        <a class="btn btn-solid" href="/projects">Explore our work <span class="arrow" aria-hidden="true">→</span></a>
-        <a class="btn home-secondary-action" href="/contact">Start a project <span class="arrow" aria-hidden="true">↗</span></a>
+        <a class="btn btn-solid" href="/projects">Explore our work <span aria-hidden="true">↗</span></a>
+        <a class="btn home-secondary-action" href="/contact">Start a project <span aria-hidden="true">→</span></a>
       </div>
-      <span class="home-hero-caption">Software development · Digital solutions · Ethiopia</span>
+      <div class="home-hero-note"><span class="home-note-line"></span><span>Software · Digital products · Automation</span></div>
     </div>
-    <div class="home-hero-visual">
+    <div class="home-hero-visual" aria-label="Natra Technology visual identity">
       {% if content.hero_image %}
-      <div class="hero-uploaded-image"><img src="{{ content.hero_image }}" alt="Natra Technology featured project showcase" loading="eager" fetchpriority="high"></div>
+      <div class="hero-uploaded-image"><img src="{{ content.hero_image }}" alt="Natra Technology featured work" loading="eager" fetchpriority="high"></div>
       {% else %}
-      <div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="home-visual-card" aria-hidden="true">
+        <div class="home-visual-top"><span class="home-visual-mark">N</span><span>NATRA <b>TECHNOLOGY</b></span><span class="home-visual-index">01 / 03</span></div>
+        <div class="home-visual-art">
+          <div class="home-visual-grid"></div>
+          <div class="home-visual-ring home-ring-one"></div>
+          <div class="home-visual-ring home-ring-two"></div>
+          <div class="home-visual-core"><span>N</span></div>
+          <span class="home-art-label home-art-label-one">SOFTWARE</span>
+          <span class="home-art-label home-art-label-two">IDEAS → IMPACT</span>
+        </div>
+        <div class="home-visual-bottom"><span>BUILD WITH PURPOSE</span><span class="home-visual-spark">✳</span></div>
+      </div>
       {% endif %}
+      <span class="home-visual-orbit home-orbit-a"></span>
+      <span class="home-visual-orbit home-orbit-b"></span>
     </div>
   </div>
+  <div class="home-hero-scroll" aria-hidden="true"><span></span> SCROLL TO EXPLORE</div>
 </section>
-
-{% if content.stats %}
-<section class="strip home-stats" aria-label="Natra Technology at a glance">
-  <div class="container strip-inner">
-    {% for stat in content.stats %}
-    <div class="home-stat"><b class="accent">{{ stat.value }}</b><span class="muted">{{ stat.label }}</span></div>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
 
 <section class="section home-services" aria-labelledby="home-services-title">
   <div class="container">
     <div class="home-section-head">
-      <div><span class="label">What we do</span><h2 id="home-services-title">Built around your needs.</h2></div>
-      <a class="home-text-link" href="/services">All services <span aria-hidden="true">↗</span></a>
+      <div><span class="label">What we do</span><h2 id="home-services-title">Technology that moves <span class="accent">you forward.</span></h2></div>
+      <a class="home-text-link" href="/services">Explore services <span aria-hidden="true">↗</span></a>
     </div>
     <div class="home-services-list">
       {% set services = content.services %}{% set full = false %}{% include "partials/services_list.html" %}
@@ -70,11 +74,27 @@
 <section class="section home-projects" aria-labelledby="home-projects-title">
   <div class="container">
     <div class="home-section-head">
-      <div><span class="label">Selected work</span><h2 id="home-projects-title">Our projects.</h2></div>
+      <div><span class="label">Selected work</span><h2 id="home-projects-title">Ideas made <span class="accent">real.</span></h2></div>
       <a class="home-text-link" href="/projects">View all projects <span aria-hidden="true">↗</span></a>
     </div>
     <div class="projects home-project-grid">
-      {% set projects = content.projects %}{% include "partials/projects_list.html" %}
+      {% set projects = content.projects[:4] %}{% include "partials/projects_list.html" %}
+    </div>
+  </div>
+</section>
+
+<section class="section home-approach" aria-labelledby="home-approach-title">
+  <div class="container home-approach-grid">
+    <div class="home-approach-intro">
+      <span class="label">How we work</span>
+      <h2 id="home-approach-title">Clear thinking.<br><span class="accent">Careful building.</span></h2>
+      <p class="lead">From the first conversation to the final detail, we focus on making technology useful, dependable and easy to work with.</p>
+      <a class="home-text-link" href="/about">More about Natra <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="home-approach-steps">
+      <article class="home-approach-step"><span>01</span><div><h3>Understand</h3><p>Start with the real problem, the people involved and the outcome that matters.</p></div><span class="home-step-mark">↗</span></article>
+      <article class="home-approach-step"><span>02</span><div><h3>Build</h3><p>Shape a considered solution with a focus on clarity, performance and usability.</p></div><span class="home-step-mark">↗</span></article>
+      <article class="home-approach-step"><span>03</span><div><h3>Improve</h3><p>Refine the details and help the product stay useful as needs evolve.</p></div><span class="home-step-mark">↗</span></article>
     </div>
   </div>
 </section>
