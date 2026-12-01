@@ -1,0 +1,46 @@
+/* Contact page — premium black and gold identity */
+.nt-contact-page { position:relative; overflow:hidden; padding-bottom:clamp(3rem,7vw,6rem); }
+.nt-contact-page::before { content:""; position:absolute; width:min(65vw,820px); aspect-ratio:1; top:5%; right:-30%; border:1px solid rgba(224,184,77,.1); border-radius:50%; box-shadow:0 0 0 65px rgba(224,184,77,.022),0 0 0 130px rgba(224,184,77,.015); pointer-events:none; }
+.nt-contact-page > .container { position:relative; }
+.nt-contact-eyebrow { display:flex; align-items:center; gap:1rem; margin-bottom:clamp(2.5rem,6vw,5rem); }
+.nt-contact-eyebrow .label { margin:0; white-space:nowrap; }
+.nt-contact-eyebrow-line { width:clamp(30px,8vw,100px); height:1px; background:var(--border); }
+.nt-contact-eyebrow-note { color:var(--muted); font-size:.78rem; }
+.nt-contact-grid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); align-items:center; gap:clamp(2rem,7vw,7rem); }
+.nt-contact-intro { max-width:700px; }
+.nt-contact-intro h1 { max-width:11ch; margin:.1em 0 .35em; font-size:clamp(3.6rem,8.8vw,7.5rem); line-height:.96; letter-spacing:-.07em; }
+.nt-contact-intro .lead { max-width:36rem; font-size:clamp(1.05rem,1.8vw,1.2rem); line-height:1.75; }
+.nt-contact-intro .btn { margin-top:1.2rem; }
+.nt-contact-note { display:flex; align-items:center; gap:.65rem; margin-top:2rem; color:var(--muted); font-size:.78rem; }
+.nt-contact-note-dot { width:7px; height:7px; flex:none; border-radius:50%; background:var(--gold); box-shadow:0 0 12px rgba(224,184,77,.5); }
+.nt-contact-panel { padding:clamp(1.5rem,3.5vw,2.8rem); border:1px solid rgba(224,184,77,.22); border-radius:var(--radius-lg); background:linear-gradient(145deg,rgba(224,184,77,.055),rgba(21,23,29,.96) 45%); box-shadow:0 25px 80px rgba(0,0,0,.24); }
+.nt-contact-panel-head { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding-bottom:1.2rem; border-bottom:1px solid var(--border); }
+.nt-contact-panel-head .label { margin:0; }
+.nt-contact-panel-index { color:var(--muted); font-size:.7rem; letter-spacing:.12em; }
+.nt-contact-method { display:grid; grid-template-columns:2rem minmax(0,1fr) 1rem; align-items:center; gap:.9rem; padding:1.35rem 0; border-bottom:1px solid var(--border); }
+.nt-contact-method-number { align-self:start; padding-top:.15rem; color:var(--gold); font-size:.7rem; letter-spacing:.06em; }
+.nt-contact-method-label { display:block; margin-bottom:.4rem; color:var(--muted); font-size:.68rem; font-weight:600; letter-spacing:.13em; text-transform:uppercase; }
+.nt-contact-method a, .nt-contact-method p { display:block; margin:0; color:var(--text); font-size:clamp(.95rem,1.6vw,1.08rem); font-weight:600; overflow-wrap:anywhere; line-height:1.5; }
+.nt-contact-method a { transition:color .2s; }
+.nt-contact-method a:hover { color:var(--gold-bright); }
+.nt-contact-method-icon { justify-self:end; align-self:start; color:var(--gold); font-size:1rem; }
+.nt-contact-socials { padding-top:1.35rem; }
+.nt-contact-socials .socials { display:flex; flex-wrap:wrap; gap:.65rem 1.2rem; }
+.nt-contact-socials .socials a { color:var(--text); font-size:.83rem; transition:color .2s; }
+.nt-contact-socials .socials a span { color:var(--gold); }
+.nt-contact-socials .socials a:hover { color:var(--gold-bright); }
+.nt-contact-bottomline { display:flex; justify-content:space-between; gap:1rem; margin-top:clamp(3rem,7vw,6rem); padding-top:1rem; border-top:1px solid var(--border); color:var(--muted); font-size:.68rem; letter-spacing:.1em; }
+.nt-contact-bottomline span:first-child { color:var(--gold); font-weight:700; }
+@media(max-width:860px) {
+ .nt-contact-grid { grid-template-columns:1fr; gap:3rem; }
+ .nt-contact-intro h1 { max-width:12ch; }
+ .nt-contact-panel { max-width:620px; }
+}
+@media(max-width:520px) {
+ .nt-contact-eyebrow { flex-wrap:wrap; gap:.6rem; }
+ .nt-contact-eyebrow-note { flex-basis:100%; }
+ .nt-contact-intro h1 { font-size:clamp(3.2rem,15vw,5rem); }
+ .nt-contact-panel { padding:1.25rem; }
+ .nt-contact-method { grid-template-columns:1.5rem minmax(0,1fr) .8rem; gap:.65rem; }
+ .nt-contact-bottomline { flex-direction:column; gap:.4rem; }
+}
