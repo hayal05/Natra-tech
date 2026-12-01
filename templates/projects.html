@@ -1,23 +1,50 @@
 {% extends "base.html" %}
 {% block title %}Projects — {{ company.name }}{% endblock %}
-{% block description %}A selection of software, AI and cloud projects we have delivered.{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/inner-pages.css', v='20261107a') }}">{% endblock %}
+{% block description %}Explore software, AI, cloud and digital products from Natra Technology.{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/inner-pages.css', v='20261107a') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/projects-page.css', v='20261201a') }}">
+{% endblock %}
 {% block content %}
-<section class="section page-top nt-inner-hero" aria-labelledby="projects-title">
+<section class="section page-top nt-inner-hero nt-projects-hero" aria-labelledby="projects-title">
   <div class="container">
-    <div class="nt-inner-intro">
-      <span class="label">Portfolio</span>
-      <h1 id="projects-title">Our <span class="accent">work.</span></h1>
-      <p class="lead">Explore the solutions, products and digital experiences we've built.</p>
+    <div class="nt-projects-hero-grid">
+      <div class="nt-inner-intro">
+        <span class="label">Selected work · Natra portfolio</span>
+        <h1 id="projects-title">Ideas made <span class="accent">real.</span></h1>
+        <p class="lead">A closer look at the products, platforms and digital experiences we've brought to life.</p>
+        <a class="btn btn-solid nt-projects-hero-cta" href="/contact">Start a project <span class="arrow">→</span></a>
+      </div>
+      <aside class="nt-projects-hero-aside" aria-label="Portfolio overview">
+        <span class="nt-projects-aside-mark" aria-hidden="true">N.</span>
+        <span class="nt-projects-aside-line"></span>
+        <p>Thoughtful technology.<br><strong>Built for what comes next.</strong></p>
+        {% if content.projects %}
+        <div class="nt-projects-count"><strong>{{ "%02d"|format(content.projects|length) }}</strong><span>Projects<br>showcased</span></div>
+        {% endif %}
+      </aside>
     </div>
   </div>
 </section>
-<section class="section nt-inner-content nt-projects-page" aria-label="Featured projects">
+
+<section class="section nt-inner-content nt-projects-content" aria-label="Featured projects">
   <div class="container">
+    <div class="nt-projects-section-head">
+      <div>
+        <span class="label">The portfolio</span>
+        <h2>Selected <span class="accent">projects.</span></h2>
+      </div>
+      <p>Explore the work. See what's possible.</p>
+    </div>
     {% if content.projects %}
     <div class="projects nt-projects-grid">{% set projects = content.projects %}{% include "partials/projects_list.html" %}</div>
     {% else %}
-    <div class="nt-panel nt-empty">Our project showcase is being updated.</div>
+    <div class="nt-panel nt-empty nt-projects-empty">
+      <span class="label">Coming soon</span>
+      <h2>Our next chapter is in progress.</h2>
+      <p class="lead">We're preparing the next set of projects for this showcase.</p>
+      <a class="nt-inline-link" href="/contact">Talk to our team →</a>
+    </div>
     {% endif %}
   </div>
 </section>
