@@ -1,0 +1,133 @@
+/* Focused workspace scrolling overrides
+   - POS item browsing scrolls inside the item table only.
+   - POS Current sale panel scrolls inside its own cart list only, while the
+     waiter/payment fields, heading, total and checkout button stay pinned.
+   - Daily sales history stays outside that scroll region.
+   - Dashboard waiter receivables show four rows, then scroll internally.
+   - The revenue/profit charts remain in the normal dashboard flow and are
+     unaffected by the waiter table's independent scrolling. */
+
+.pos-layout { overflow: hidden; }
+.pos-items-table .table-wrap { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.pos-daily-history { flex: 0 0 auto; }
+
+/* Current sale: pin the panel to the same height as the items card and let
+   only the cart list scroll internally, so a long cart never pushes the
+   waiter/payment fields or the checkout button out of view. */
+.pos-sale-panel {
+  position: static;
+  align-self: stretch;
+  height: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pos-sale-panel > .card-header,
+.pos-sale-panel > .field,
+.pos-sale-panel > .pos-cart-heading,
+.pos-sale-panel > .pos-total,
+.pos-sale-panel > #checkout-btn { flex: 0 0 auto; }
+#cart-lines {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+#cart-lines .table-wrap { max-height: none; overflow: visible; }
+@media (max-width: 820px) {
+  .pos-sale-panel { height: 26rem; max-height: 26rem; }
+}
+#receivables-table .table-wrap { max-height: 11.5rem; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#receivables-table .data-table { min-width: 0; width: 100%; }
+#receivables-table .data-table th,#receivables-table .data-table td { padding-left: .4rem; padding-right: .4rem; }
+#receivables-table .waiter-identity { gap: .35rem; }
+#receivables-table .waiter-avatar { width: 1.75rem; height: 1.75rem; flex-basis: 1.75rem; }
+#receivables-table .data-table thead th { position: sticky; top: 0; z-index: 2; }
+
+/* Items: filters live directly in the Menu items title bar. */
+.items-menu-header { min-width: 0; gap: .65rem; }
+.items-header-actions { display:flex; align-items:center; justify-content:flex-end; gap:.6rem; min-width:0; }
+.items-inline-filters { display:flex; align-items:center; gap:.45rem; flex-wrap:nowrap; min-width:0; }
+.items-inline-filters .select { min-width:8.5rem; width:8.5rem; }
+.items-inline-filters .checkbox-row { white-space:nowrap; }
+.items-inline-filters .badge { white-space:nowrap; }
+
+/* POS: search and type filter share the Items title bar, reducing vertical space. */
+.pos-items-toolbar { min-height:3rem; padding-top:.35rem; padding-bottom:.35rem; gap:.65rem; }
+.pos-items-toolbar .card-title { flex:0 0 auto; white-space:nowrap; }
+.pos-item-filters { display:flex; align-items:center; justify-content:flex-end; gap:.4rem; flex:1 1 auto; min-width:0; }
+.pos-search { display:flex; align-items:center; gap:.25rem; min-width:0; flex:1 1 14rem; max-width:22rem; }
+.pos-search .input { width:100%; height:1.9rem; padding-top:.2rem; padding-bottom:.2rem; }
+.pos-item-filters .select { width:auto; min-width:8.25rem; height:1.9rem; padding-top:.15rem; padding-bottom:.15rem; }
+.pos-items-hint { display:none !important; }
+/* Cart rows no longer repeat category/type as a secondary description. */
+.pos-sale-panel #cart-lines td div > div { display:none; }
+
+@media (max-width:820px) {
+  .items-menu-header { align-items:flex-start; flex-wrap:wrap; }
+  .items-header-actions { width:100%; justify-content:space-between; flex-wrap:wrap; }
+  .items-inline-filters { flex:1 1 auto; min-width:0; flex-wrap:wrap; }
+  .pos-items-toolbar { align-items:center; }
+  .pos-item-filters { flex-wrap:wrap; }
+}
+@media (max-width:520px) {
+  .items-inline-filters { width:100%; }
+  .items-inline-filters .select { flex:1 1 8rem; min-width:7.5rem; width:auto; }
+  .items-header-actions { gap:.45rem; }
+  .pos-items-toolbar { align-items:flex-start; flex-wrap:wrap; }
+  .pos-item-filters { width:100%; }
+}
+
+/* Reports: daily report product groups (ready-made / cookable tables). */
+.report-product-group { margin-top: var(--space-5); }
+.report-group-title { font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); margin-bottom: var(--space-2); }
+
+/* Reports: daily report printing. The sheet is built fresh each time the
+   Print button is clicked (see reports.js printDailyReport) and stays
+   hidden on screen; the print media query below swaps it in and hides
+   the rest of the app chrome so only the report ends up on paper / PDF. */
+#daily-print-sheet { display: none; }
+.print-sheet-header { margin-bottom: var(--space-4); }
+.print-sheet-header h1 { font-size: var(--text-lg); font-weight: 750; color: var(--color-ink); }
+.print-sheet-header p { font-size: var(--text-sm); color: var(--color-ink-soft); margin-top: var(--space-1); }
+
+@media print {
+  @page { size: auto; margin: 12mm; }
+  #app { display: none !important; }
+  #daily-print-sheet {
+    display: block !important;
+    width: 100%;
+    padding: 0;
+    background: #fff;
+  }
+  /* The on-screen table forces a wide min-width so it can scroll
+     horizontally inside a card; print has no scrolling, so let it
+     shrink to the page width instead of clipping the right columns. */
+  #daily-print-sheet .table-wrap {
+    overflow: visible !important;
+    box-shadow: none !important;
+    border-color: #ccc;
+    width: 100%;
+    max-width: 100%;
+  }
+  #daily-print-sheet .data-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed;
+    font-size: 9.5px;
+  }
+  #daily-print-sheet .data-table th,
+  #daily-print-sheet .data-table td {
+    padding: 4px 6px;
+    white-space: normal;
+    word-break: break-word;
+    position: static;
+  }
+  #daily-print-sheet .ticket-card { box-shadow: none !important; border-color: #ccc; }
+  #daily-print-sheet .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #daily-print-sheet .report-product-group { page-break-inside: avoid; }
+}
