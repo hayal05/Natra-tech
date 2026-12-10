@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}License Request Status — Natra Technology{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block head_extra %}<script src="{{ url_for('static', filename='js/license.js', v='20261210a') }}" defer></script>{% endblock %}
+{% block content %}
+<section class="section page-top"><div class="container" style="max-width:760px">
+<span class="label">License request</span><h1>Your <span class="accent">request.</span></h1>
+<div class="card">
+<p><b>Status:</b> {{ item.status|replace('_', ' ')|capitalize }}</p>
+{% if item.restaurant %}<p><b>Restaurant:</b> {{ item.restaurant }}</p>{% endif %}
+<p><b>Machine code:</b> <code>{{ item.hardware_id }}</code></p>
+{% if item.status == 'approved' and item.legacy and not item.license_key %}
+<h2>Your key needs to be replaced</h2><p>The key issued for this request uses an old format that the application no longer accepts. Please contact us and we will issue a new one. You do not need to pay again.</p>
+{% elif item.status == 'approved' and not item.license_key %}
+<h2>No usable key</h2><p>The key for this request is no longer valid. Please contact us.</p>
+{% elif item.status == 'approved' and item.license_key %}
+<h2>Your activation key</h2><p>Copy the complete key into the activation screen of NATRA Restaurant.</p>
+<textarea id="license-key" rows="7" readonly spellcheck="false" style="width:100%;overflow-wrap:anywhere;word-break:break-all;font-family:monospace">{{ item.license_key }}</textarea>
+<p><button type="button" class="btn btn-solid" data-copy-from="license-key" data-copy-done="Copied ✓">Copy key</button></p>
+{% elif item.status == 'rejected' %}
+<p>Your request was not approved. Contact support for more information.</p>
+{% elif item.status == 'awaiting_proof' %}
+<p>Your request was received. It is <b>waiting for proof of payment</b>. Upload your screenshot below and an administrator will review it.</p>
+{% else %}<p>Your payment screenshot and machine code have been submitted. An administrator must review the request before a key is issued. This page does not update by itself; reload it later.</p>{% endif %}
+{% if item.admin_note %}<p><b>Note from us:</b> {{ item.admin_note }}</p>{% endif %}
+</div>
+
+{% if item.status == 'awaiting_proof' %}
+<form method="post" action="{{ url_for('licenses.proof') }}" enctype="multipart/form-data" class="card license-form" style="margin-top:1.5rem">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="request_id" value="{{ item.public_id }}"><input type="hidden" name="status_token" value="{{ token }}">
+<label for="payment_note">Payment reference (optional)</label><input id="payment_note" name="payment_note" maxlength="150">
+<label for="payment_proof">Payment screenshot (JPG, PNG or WebP; up to 2 MB)</label><input id="payment_proof" type="file" name="payment_proof" accept="image/jpeg,image/png,image/webp" required>
+<button class="btn btn-solid" type="submit">Send payment proof →</button>
+</form>
+{% endif %}
+
+{% if item.status in ('awaiting_proof', 'pending') %}
+<div class="card" style="margin-top:1.5rem">
+<h2>Check this request from the app</h2>
+<p class="muted">In the app's activation screen choose "I already have a request" and enter these two values, then press Check approval.</p>
+<p><b>Request id</b><br><input id="req-id" readonly value="{{ item.public_id }}" style="width:100%;font-family:monospace"></p>
+<p><button type="button" class="btn" data-copy-from="req-id" data-copy-done="Copied ✓">Copy request id</button></p>
+<p><b>Status token</b><br><input id="req-token" readonly value="{{ token }}" style="width:100%;font-family:monospace"></p>
+<p><button type="button" class="btn" data-copy-from="req-token" data-copy-done="Copied ✓">Copy status token</button></p>
+</div>
+{% endif %}
+<p class="muted" style="margin-top:1.5rem">Save this private page address. Anyone with the complete link can see your request and, after approval, your key. We do not email keys.</p>
+</div></section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "admin/layout.html" %}
+{% block title %}License Requests — Admin{% endblock %}
+{% block head_extra %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-management.css', v='20261210a') }}">{% endblock %}
+{% block content %}
+<section class="section page-top nt-management-page nt-licenses-page"><div class="container">
+<span class="label">Licensing</span><h1>Product key <span class="accent">approvals.</span></h1>
+<p class="nt-management-subtitle">Review license requests and independently verify payments before issuing keys.</p>
+{% set current_status = request.args.get('status', 'pending') %}
+<form method="get" class="nt-admin-search" role="search"><input type="hidden" name="status" value="{{ current_status }}">
+<label for="q" class="sr-only">Search requests</label><input id="q" name="q" type="search" value="{{ q }}" maxlength="100" placeholder="Search name, restaurant, contact, machine code or request id"> <button class="btn" type="submit">Search</button></form>
+<nav class="nt-admin-tabs" aria-label="License request status">
+<a href="?q={{ q|urlencode }}&amp;status=awaiting_proof"{% if current_status == 'awaiting_proof' %} aria-current="page"{% endif %}>Awaiting proof</a>
+<a href="?q={{ q|urlencode }}&amp;status=pending"{% if current_status == 'pending' %} aria-current="page"{% endif %}>Pending</a>
+<a href="?q={{ q|urlencode }}&amp;status=approved"{% if current_status == 'approved' %} aria-current="page"{% endif %}>Approved</a>
+<a href="?q={{ q|urlencode }}&amp;status=rejected"{% if current_status == 'rejected' %} aria-current="page"{% endif %}>Rejected</a>
+</nav>
+<div class="nt-management-table-title"><h2>License requests</h2><span>{{ rows|length }} shown</span></div><div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Customer</th><th>Product</th><th>Hardware ID</th><th>Submitted</th><th>Status</th></tr></thead>
+<tbody>{% for r in rows %}
+<tr><td><a href="{{ url_for('admin.license_detail', request_id=r.id) }}">#{{ r.id }}</a></td>
+<td>{{ r.customer_name or r.restaurant }}<p class="muted">{{ r.customer_email or r.contact }}{% if r.source == 'app' %} · from app{% endif %}</p></td><td>{{ r.product_code }}</td><td><code>{{ r.hardware_id }}</code></td><td>{{ r.created_at.strftime('%d %b %Y') }}</td><td>{{ r.status|replace('_', ' ') }}{% if r.paid and r.status in ('pending', 'awaiting_proof') %} · paid ✓{% endif %}{% if r.legacy %} · old key{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">No matching requests.</td></tr>{% endfor %}</tbody></table></div></div></section>
+{% endblock %}

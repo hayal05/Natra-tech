@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Request a Product License — Natra Technology{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<section class="section page-top"><div class="container" style="max-width:760px">
+<span class="label">Software licensing</span><h1>Request a <span class="accent">product key.</span></h1>
+<p class="lead">Open NATRA Restaurant on the computer you want to activate and copy the <b>machine code</b> from its activation screen. Upload proof of payment. Every request is checked by hand; submitting a request does not activate the software.</p>
+{% if error %}<div class="flash" role="alert">{{ error }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="card license-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="customer_name">Full name</label><input id="customer_name" name="customer_name" required maxlength="120" value="{{ request.form.get('customer_name','') }}">
+<label for="customer_email">Email</label><input id="customer_email" type="email" name="customer_email" required maxlength="254" value="{{ request.form.get('customer_email','') }}">
+<label for="restaurant">Restaurant name (optional, shown in the app)</label><input id="restaurant" name="restaurant" maxlength="100" value="{{ request.form.get('restaurant','') }}">
+<label for="machine_code">Machine code (from the app's activation screen)</label><input id="machine_code" name="machine_code" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="7K2M-9QXD-4TPA-H3WZ" value="{{ request.form.get('machine_code','') }}">
+<label for="payment_note">Payment reference (optional)</label><input id="payment_note" name="payment_note" maxlength="150" value="{{ request.form.get('payment_note','') }}">
+<label for="payment_proof">Payment screenshot (JPG, PNG or WebP; up to 2 MB)</label><input id="payment_proof" type="file" name="payment_proof" accept="image/jpeg,image/png,image/webp" required>
+<p class="muted">Payment evidence is visible only to authorized administrators. Do not upload passwords, card numbers or identity documents.</p>
+<button class="btn btn-solid" type="submit">Submit license request →</button>
+<p class="muted">Already sent a request from inside the app? <a href="{{ url_for('licenses.proof') }}">Add your payment proof</a>.</p>
+</form></div></section>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Add Payment Proof — Natra Technology{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<section class="section page-top"><div class="container" style="max-width:760px">
+<span class="label">Software licensing</span><h1>Add your <span class="accent">payment proof.</span></h1>
+<p class="lead">You sent a request from inside the app, and it is waiting for proof of payment. Enter the request id and status token that the app showed you, and upload your screenshot.</p>
+{% if error %}<div class="flash" role="alert">{{ error }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data" class="card license-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="request_id">Request id</label><input id="request_id" name="request_id" required maxlength="64" autocomplete="off" spellcheck="false" value="{{ request.form.get('request_id','') }}">
+<label for="status_token">Status token</label><input id="status_token" name="status_token" required maxlength="128" autocomplete="off" spellcheck="false" value="{{ request.form.get('status_token','') }}">
+<label for="payment_note">Payment reference (optional)</label><input id="payment_note" name="payment_note" maxlength="150" value="{{ request.form.get('payment_note','') }}">
+<label for="payment_proof">Payment screenshot (JPG, PNG or WebP; up to 2 MB)</label><input id="payment_proof" type="file" name="payment_proof" accept="image/jpeg,image/png,image/webp" required>
+<p class="muted">Payment evidence is visible only to authorized administrators. Do not upload passwords, card numbers or identity documents.</p>
+<button class="btn btn-solid" type="submit">Send payment proof →</button>
+</form></div></section>
+{% endblock %}

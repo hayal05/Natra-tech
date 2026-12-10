@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Natra Technology | Software Development & Digital Solutions in Ethiopia{% endblock %}
+{% block description %}Natra Technology designs and builds software, web platforms and practical digital solutions for businesses in Ethiopia.{% endblock %}
+{% block head_extra %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": site_url() ~ "/#website",
+  "url": site_url() ~ "/",
+  "name": "Natra Technology",
+  "alternateName": "Natra"
+}|tojson }}</script>
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": site_url() ~ "/#organization",
+  "name": company.name,
+  "alternateName": "Natra",
+  "url": site_url() ~ "/",
+  "email": company.email,
+  "telephone": company.phone
+}|tojson }}</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/homepage.css', v='20261201b') }}">
+{% endblock %}
+{% block content %}
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="container home-hero-grid">
+    <div class="home-hero-copy">
+      <span class="home-eyebrow"><span class="home-eyebrow-mark"></span>{{ content.hero_label }}</span>
+      <h1 id="home-title">{{ content.hero_title }} <span>{{ content.hero_accent }}</span></h1>
+      <p class="home-hero-lead">{{ content.hero_description }}</p>
+      <div class="home-hero-actions">
+        <a class="btn btn-solid" href="/projects">Explore our work <span aria-hidden="true">↗</span></a>
+        <a class="home-outline-link" href="/contact">Start a project <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="home-hero-note"><span class="home-note-line"></span> Software · Digital products · Technology</div>
+    </div>
+    <div class="home-hero-art" aria-label="Abstract Natra Technology visual">
+      {% if content.hero_image %}
+      <div class="home-hero-image"><img src="{{ content.hero_image }}" alt="Natra Technology featured work" fetchpriority="high"></div>
+      {% else %}
+      <div class="home-art-frame" aria-hidden="true">
+        <div class="home-art-grid"></div>
+        <div class="home-art-orbit home-orbit-one"></div>
+        <div class="home-art-orbit home-orbit-two"></div>
+        <div class="home-art-core"><span>N</span></div>
+        <div class="home-art-caption"><i></i> BUILT WITH INTENT</div>
+        <div class="home-art-index">NT<span> / </span>01</div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="home-hero-bottom"><span>INDEPENDENT TECHNOLOGY COMPANY</span><span>ADDIS ABABA · ETHIOPIA</span></div>
+  </div>
+</section>
+
+<section class="home-intro section" aria-labelledby="home-intro-title">
+  <div class="container home-intro-grid">
+    <div><span class="label">A better way forward</span><h2 id="home-intro-title">Technology should move your business <span class="accent">forward.</span></h2></div>
+    <div class="home-intro-copy"><p>We bring thoughtful design and dependable engineering together to create useful digital products and systems. From the first idea to launch, our focus is on solving the right problem.</p><a class="home-text-link" href="/about">Get to know Natra <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section>
+
+<section class="home-services section" aria-labelledby="home-services-title">
+  <div class="container">
+    <div class="home-section-heading"><div><span class="label">What we do</span><h2 id="home-services-title">Ideas into working solutions.</h2></div><a class="home-text-link" href="/services">Explore services <span aria-hidden="true">↗</span></a></div>
+    <div class="home-services-list">
+      {% set services = content.services %}{% set full = false %}{% include "partials/services_list.html" %}
+    </div>
+  </div>
+</section>
+
+<section class="home-work section" aria-labelledby="home-work-title">
+  <div class="container">
+    <div class="home-section-heading"><div><span class="label">Selected work</span><h2 id="home-work-title">Made to make a difference.</h2><p class="home-section-description">A closer look at the products and digital experiences in our portfolio.</p></div><a class="home-text-link" href="/projects">View all projects <span aria-hidden="true">↗</span></a></div>
+    <div class="projects home-project-grid">
+      {% set projects = content.projects %}{% include "partials/projects_list.html" %}
+    </div>
+  </div>
+</section>
+
+<section class="home-principles section" aria-label="Our approach">
+  <div class="container home-principles-grid">
+    <div><span class="label">The Natra approach</span><h2>Good technology is <span class="accent">intentional.</span></h2></div>
+    <div class="home-principle"><span>01</span><div><h3>Thoughtful by design</h3><p>Clear experiences, considered details and solutions shaped around real needs.</p></div></div>
+    <div class="home-principle"><span>02</span><div><h3>Built to be dependable</h3><p>Maintainable engineering and practical technology choices that last.</p></div></div>
+    <div class="home-principle"><span>03</span><div><h3>Focused on outcomes</h3><p>We keep the goal in view and make complexity work quietly in the background.</p></div></div>
+  </div>
+</section>
+
+{% if video %}{% set thumb, thumb_fallback = video_thumb(video) %}
+<section class="section home-video" aria-labelledby="video-title">
+  <div class="container">
+    <div class="home-section-heading"><div><span class="label">Inside Natra</span><h2 id="video-title">{{ video.title }}</h2>{% if video.description %}<p class="home-section-description">{{ video.description }}</p>{% endif %}</div></div>
+    <a class="video-frame" href="https://www.youtube.com/watch?v={{ video.youtube_id }}" target="_blank" rel="noopener" data-video-id="{{ video.youtube_id }}" data-title="{{ video.title }}" aria-label="Play video: {{ video.title }}">
+      <img src="{{ thumb }}"{% if thumb_fallback %} data-fallback="{{ thumb_fallback }}"{% endif %} alt="" loading="lazy" width="1280" height="720">
+      <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+    </a>
+  </div>
+</section>
+{% endif %}
+
+<section class="home-contact section" aria-labelledby="home-contact-title">
+  <div class="container home-contact-inner">
+    <span class="label">Have something in mind?</span>
+    <h2 id="home-contact-title">Let's build what <span>comes next.</span></h2>
+    <p>Tell us what you are working on. We'll help you take the next step.</p>
+    <a class="btn btn-solid" href="/contact">Start a conversation <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+{% endblock %}

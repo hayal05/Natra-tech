@@ -1,0 +1,102 @@
+{% extends "admin/layout.html" %}
+{% block title %}License Review #{{ item.id }} — Admin{% endblock %}
+{% block head_extra %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin-management.css', v='20261210a') }}">{% endblock %}
+{% macro tick(ok) %}<b aria-hidden="true">{{ '✓' if ok else '✗' }}</b> <span class="sr-only">{{ 'yes' if ok else 'no' }}</span>{% endmacro %}
+{% block content %}
+<section class="section page-top nt-management-page nt-license-detail-page"><div class="container" style="max-width:900px">
+<a href="{{ url_for('admin.license_requests') }}">← All license requests</a>
+<span class="label">License review</span><h1>Request <span class="accent">#{{ item.id }}</span></h1>
+{% if error %}<div class="flash" role="alert">{{ error }}</div>{% endif %}
+{% set is_open = item.status in ('pending', 'awaiting_proof') %}
+{% set active = licenses|rejectattr('revoked')|list %}
+<div class="card nt-admin-review-card">
+<div class="nt-admin-details"><p><b>Customer:</b> {{ item.customer_name or item.restaurant }} · {{ item.customer_email or item.contact }}</p>
+<p><b>Sent from:</b> {{ 'Desktop app' if item.source == 'app' else 'Website' }}</p>
+<p><b>Product:</b> {{ item.product_code }}</p><p><b>Machine code:</b> <code>{{ item.hardware_id }}</code></p>
+<p><b>Payment reference:</b> {{ item.payment_note or 'Not provided' }}</p>
+<p><b>Status:</b> {{ item.status|replace('_', ' ') }}{% if item.legacy %} · <span class="badge">old key format</span>{% endif %}</p>
+</div>
+
+<h2>Checks</h2>
+<ul class="nt-admin-checks">
+<li>{{ tick(checks.machine_ok) }} Machine code is in the app's format{% if not checks.machine_ok %}{% if checks.machine_fixable %} (can be tidied automatically){% else %} — <b>no key can be issued; ask for a new request from the app</b>{% endif %}{% endif %}</li>
+<li>{{ tick(checks.has_proof) }} Payment screenshot received</li>
+<li>{{ tick(checks.paid) }} Payment verified by an admin</li>
+<li>{{ tick(not checks.other_requests) }} No other live license for this machine{% if checks.other_requests %}: {% for r in checks.other_requests %}<a href="{{ url_for('admin.license_detail', request_id=r) }}">#{{ r }}</a>{{ ', ' if not loop.last }}{% endfor %}{% endif %}</li>
+</ul>
+
+<h2>Payment screenshot</h2>
+{% if item.proof_mime %}<img src="{{ url_for('admin.license_payment_image', request_id=item.id) }}" alt="Customer-submitted payment screenshot" class="nt-admin-review-image">
+{% else %}<p class="muted">No screenshot yet.</p>{% endif %}
+
+{% if is_open %}
+<p class="muted">Verify the payment independently (bank or mobile-money statement). A screenshot alone does not prove payment.</p>
+<form action="{{ url_for('admin.license_review', request_id=item.id) }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="btn" name="action" value="{{ 'unmark_paid' if item.paid else 'mark_paid' }}" type="submit">{{ 'Remove the "payment verified" tick' if item.paid else 'I verified the payment' }}</button>
+</form>
+
+<h2>Approve</h2>
+<form action="{{ url_for('admin.license_review', request_id=item.id) }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="expires">Expiry date (optional, last day the key works, UTC)</label><input id="expires" name="expires" type="date">
+<p class="muted">Leave blank for a key that never expires.</p>
+{% if not (checks.has_proof and item.paid) %}
+<label><input type="checkbox" name="override" value="1"> Approve without {{ 'a screenshot and ' if not checks.has_proof }}the payment tick (override)</label>
+<label for="override_note">Why? (kept in the audit log, the customer cannot see it)</label><textarea id="override_note" name="override_note" maxlength="500" rows="2"></textarea>
+{% endif %}
+<label for="approve_note">Note to the customer (optional; they can read it)</label><textarea id="approve_note" name="admin_note" maxlength="500" rows="2"></textarea>
+<div class="nt-admin-review-actions"><button class="btn btn-solid" name="action" value="approve" type="submit" onclick="return confirm('Payment verified? Issue a signed key now?')">Approve and issue key</button></div>
+</form>
+
+<h2>Reject</h2>
+<form action="{{ url_for('admin.license_review', request_id=item.id) }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="reject_note">Reason (the customer and the app will show it)</label><textarea id="reject_note" name="admin_note" maxlength="500" rows="2" required></textarea>
+<div class="nt-admin-review-actions"><button class="btn" name="action" value="reject" type="submit" onclick="return confirm('Reject this license request?')">Reject</button></div>
+</form>
+
+{% elif item.status == 'approved' %}
+{% if item.legacy and not licenses %}
+<p class="flash" role="status">This request was approved with an <b>old-format key that the app refuses</b>. Approving it again issues a new key (payment was already checked).</p>
+<form action="{{ url_for('admin.license_review', request_id=item.id) }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="expires">Expiry date (optional)</label><input id="expires" name="expires" type="date">
+<div class="nt-admin-review-actions"><button class="btn btn-solid" name="action" value="approve" type="submit">Issue a new key</button></div>
+</form>
+{% endif %}
+
+{% if licenses %}<h2>Issued keys</h2>
+{% for l in licenses %}
+<div class="card" style="margin:0 0 1rem">
+<p><b>{{ 'Revoked' if l.revoked else ('Expired' if l.expires_at and l.expires_at < now_utc else 'Active') }}</b> · issued {{ l.issued_at.strftime('%d %b %Y %H:%M') }} UTC · {{ 'expires ' ~ l.expires_at.strftime('%d %b %Y') if l.expires_at else 'never expires' }} · id <code>{{ l.license_id }}</code></p>
+{% if l.revoked %}<p class="muted">Revoked {{ l.revoked_at.strftime('%d %b %Y') }}: {{ l.revoke_reason }}</p>
+{% else %}<textarea readonly rows="4" style="width:100%;overflow-wrap:anywhere">{{ l.license_key }}</textarea>
+<form action="{{ url_for('admin.license_review', request_id=item.id) }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="license_id" value="{{ l.license_id }}">
+<label for="reason-{{ loop.index }}">Reason for revoking</label><input id="reason-{{ loop.index }}" name="reason" maxlength="500" required>
+<div class="nt-admin-review-actions"><button class="btn" name="action" value="revoke" type="submit" onclick="return confirm('Revoke this license? This cannot be undone.')">Revoke</button></div>
+</form>{% endif %}
+</div>
+{% endfor %}
+
+{% if not (active and active|selectattr('expires_at', 'none')|list) %}
+<h2>Renew</h2>
+<p class="muted">A renewal is a <b>new key</b> (new license id). The old key keeps working until it expires or is revoked. Send the new key to the customer.</p>
+<form action="{{ url_for('admin.license_review', request_id=item.id) }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="renew_expires">New expiry date (blank = never expires)</label><input id="renew_expires" name="expires" type="date">
+<div class="nt-admin-review-actions"><button class="btn" name="action" value="renew" type="submit">Issue a new key</button></div>
+</form>
+{% endif %}
+{% endif %}
+{% endif %}
+
+{% if item.admin_note %}<p><b>Note shown to the customer:</b> {{ item.admin_note }}</p>{% endif %}
+
+{% if audit %}<h2>History</h2>
+<div class="table-wrap"><table class="table"><thead><tr><th>When (UTC)</th><th>Who</th><th>What</th><th>Note</th></tr></thead><tbody>
+{% for a in audit %}<tr><td>{{ a.created_at.strftime('%d %b %Y %H:%M') }}</td><td>{{ a.actor }}</td><td>{{ a.action|replace('_', ' ') }}</td><td>{{ a.note or '' }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+</div></div></section>
+{% endblock %}

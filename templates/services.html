@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Services — {{ company.name }}{% endblock %}
+{% block description %}Software development, AI and automation, digital experiences, and cloud infrastructure.{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/inner-pages.css', v='20261107a') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/services-page.css', v='20261201a') }}">{% endblock %}
+{% block content %}
+<section class="section page-top nt-inner-hero nt-services-hero-v2" aria-labelledby="services-title">
+  <div class="container nt-services-hero-grid">
+    <div class="nt-services-hero-copy">
+      <span class="label">NATRA TECHNOLOGY / WHAT WE DO</span>
+      <h1 id="services-title">Technology with <span class="accent">purpose.</span></h1>
+      <p class="lead">Practical technology solutions designed around your business goals. From the first idea to a dependable digital product, we turn complex challenges into clear, useful outcomes.</p>
+      <a class="btn btn-solid nt-inner-action" href="/contact">Start a conversation <span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
+    <div class="nt-services-hero-art" aria-hidden="true">
+      <span class="nt-services-orbit nt-services-orbit-a"></span>
+      <span class="nt-services-orbit nt-services-orbit-b"></span>
+      <span class="nt-services-art-core"><span>N</span><i></i></span>
+      <span class="nt-services-art-caption">DESIGN / BUILD / DELIVER</span>
+    </div>
+  </div>
+  <div class="container nt-services-scroll-note"><span></span> Explore our capabilities</div>
+</section>
+<section class="section nt-inner-content nt-services-page nt-services-page-v2" aria-label="Our services">
+  <div class="container">
+    <div class="nt-services-section-heading">
+      <div><span class="label">OUR CAPABILITIES / 01</span><h2>What we <span class="accent">bring.</span></h2></div>
+      <p class="muted">A focused set of capabilities to help organizations work smarter, connect with people, and move forward.</p>
+    </div>
+    <div class="nt-services-grid nt-services-grid-v2">
+      {% set full = true %}{% set services = content.services %}{% include "partials/services_list.html" %}
+    </div>
+    <div class="nt-services-end nt-services-end-v2"><p>Have a specific challenge or project in mind?</p><a class="nt-inline-link" href="/contact">Discuss your project <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section>
+<section class="nt-services-approach" aria-label="Our approach">
+  <div class="container nt-services-approach-inner">
+    <span class="label">A BETTER WAY FORWARD / 02</span>
+    <h2>Clear thinking.<br><span class="accent">Thoughtful execution.</span></h2>
+    <p class="muted">We focus on understanding the real need, choosing the right approach, and delivering technology that works in the real world.</p>
+    <a class="nt-inline-link" href="/projects">See what we build <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+{% include "partials/cta.html" %}
+{% endblock %}
