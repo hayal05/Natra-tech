@@ -1,170 +1,126 @@
-# Black & Gold Tech Company Website
+> **Working rule:** build only, do not compile in chat; the owner compiles after the build. See `docs/MAIN_RULES.md`.
 
-Flask + Jinja + CSS + vanilla JS, with Neon PostgreSQL for data, Render for hosting and UptimeRobot for uptime monitoring.
+# NATRA — Restaurant Management
 
-**What's included:** public pages (Home, About, Services, Projects, Contact), a careers section with job pages and an application form, and an admin area at `/admin` for managing jobs, applications and the homepage video.
+A local-first restaurant management system for waiters, POS sales, items, raw materials, expenses and financial
+reports. **Tauri** desktop app (Rust backend, vanilla JS/HTML/CSS frontend) on a local **SQLite** database. Optional
+cloud sync between a restaurant's computers goes through a PostgreSQL database; each computer needs an activation key.
 
----
+## Status
+🚧 In active development, built step by step. Phases 1-4 and most of phase 5 are written; tasks marked `[~]` in
+`docs/TASK_BREAKDOWN.md` are written but not yet compiled or run by the owner. Progress and the next task:
+`docs/PROGRESS.md`. The licensing website is a separate project (track W in the task list) and is not in this repository.
 
-## 1. Run it locally (optional but recommended first)
+## Core concepts
+- **Waiters** are registered and selected during POS sales.
+- **Items** are either **Ready-Made** (registered purchase cost and selling price) or **Cookable** (selling price only;
+  costs come from raw materials).
+- Every POS sale calculates quantities, sales value and the waiter's receivable automatically. Sales are never hard-deleted:
+  a mistake is a **reversal**.
+- **Raw material purchases** and **other expenses** are recorded separately. Months of raw materials can be **closed**
+  (opening/closing stock), after which that month's figures are frozen.
+- **Profit = Sales − Ready-Made Costs − Raw-Material Costs − Other Expenses.**
+- The **Dashboard** and **Reports** show sales, costs, profit, waiter receivables, product performance, sales mix, cash flow.
+- Money is stored as **integer minor units** (no floating-point rounding); ids are **UUIDs** so several computers can create
+  records offline without clashing.
+- First launch: activate the computer (license), create the administrator, then credential login.
 
-```bash
-python -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env              # then edit .env (see section 2)
-python scripts/init_db.py --seed  # creates tables + 3 sample jobs
-python scripts/create_admin.py    # creates your admin login
-python wsgi.py                    # http://127.0.0.1:5000
+## Tech stack
+- **Frontend:** vanilla JS, HTML, CSS, no framework, strict CSP (no inline script/style, no `eval`, no network calls from the page).
+- **Backend:** Rust, Tauri commands in `src-tauri/src/commands/`, business rules in `services/`.
+- **Local database:** SQLite, migrations in `migrations/` plus Rust data migrations in `src-tauri/src/database/`.
+- **Cloud (optional):** PostgreSQL, scripts in `postgres/`, driven by the `sync/` module. Hosted on Raff (see `docs/OFFLINE_SYNC_PLAN.md`).
+- **Licensing:** Ed25519-signed activation keys, `license/` module, format in `docs/LICENSE_FORMAT.md`.
+
+## Project structure
+```
+src/                    frontend shipped inside the app (index.html, css/, js/{pages,components,auth,utils}, assets/)
+public/assets/icons/    native OS icons read at build time (not bundled into the webview)
+src-tauri/src/
+  commands/             Tauri commands (the only entry points from the UI; most require a logged-in session)
+  services/             business logic: sales, waiters, inventory, raw materials, month closing, reports, auth, settings
+  models/  money.rs  ids.rs  errors.rs  session.rs
+  database/             connection, migrations runner, UUID + money data migrations, pre-migration backup
+  sync/                 outbox, push/pull cycle, retry, Postgres transport, retention, storage monitor, join device
+  license/              key verification, machine code, activation, approval check, gate
+  backup/               daily local backup (Excel) and daily transaction archive (XLSX/PDF)
+  supervise.rs          restarts background loops after a panic (docs/PANIC_POLICY.md)
+migrations/             local SQLite schema history (001-036)
+postgres/               cloud schema 001-027, tests/, ops/ (read-only backup role)
+scripts/                check.ps1 (the local gate), Node tests and guards, DB tools, backup_cloud.ps1, restore_drill.ps1
+sample/                 small sample database + fingerprint (regenerate: scripts/make_sample_db.py)
+docs/                   plans, decisions, audits, guides (list below)
+tests/                  license test vectors shared with the website
 ```
 
-Leave `FLASK_ENV=development` in your local `.env`. In production it must not be set to `development` (see section 4).
+> **Asset locations, and why there are two:** `tauri.conf.json` sets `frontendDist: "../src"`, so only files under `src/` ship
+> inside the running app; `public/` is never bundled into the webview.
+> - `public/assets/icons/`: native OS icon files (`.ico`, installer PNGs) read by the Tauri CLI at *build time* via
+>   `bundle.icon`. Never referenced from JS/HTML.
+> - `src/assets/`: anything the UI loads at runtime (the login/setup logo, the favicon), referenced like `../assets/logo.svg`.
+>
+> Regenerating the app icon: update `public/assets/icons/`. Changing the in-app logo: update `src/assets/`.
 
----
-
-## 2. Environment variables
-
-Never commit real values. `.env` is already in `.gitignore`.
-
-| Variable | Required | Purpose |
-|----------|----------|---------|
-| `SECRET_KEY` | Yes | Signs sessions and CSRF tokens. Use a long random string. The app refuses to start in production without it |
-| `DATABASE_URL` | Yes | Neon connection string (must keep `sslmode=require`) |
-| `SITE_URL` | Recommended | Your public address, e.g. `https://yourcompany.com`. Used for canonical links, sitemap and social previews |
-| `FLASK_ENV` | Local only | `development` locally. Leave unset on Render (defaults to `production`) |
-| `ADMIN_USERNAME` | For script | Used by `scripts/create_admin.py` |
-| `ADMIN_PASSWORD` | For script | Used by `scripts/create_admin.py`. 10+ characters |
-
-Generate a secret key:
-
-```bash
-python -c "import secrets; print(secrets.token_hex(32))"
+## Setup (Windows development PC)
+Needs: Node.js 22, the Rust stable toolchain (MSVC), and the WebView2 runtime (already on Windows 10/11). For Python-based
+tools: Python 3.
+```powershell
+npm install
+npm run dev            # runs the app with hot reload
+.\scripts\check.ps1    # the local gate: JS syntax + tests + guards, cargo test, clippy  (add -Build for the installer build)
+npm run build          # the installer (also what the release workflow does)
 ```
+There is no CI until the project goes on GitHub (`docs/GIT_WORKFLOW.md`), so `check.ps1` is the gate: run it after each batch of
+changes and paste only the last ~30 lines of `check-output.txt` when something fails.
 
----
+**Where the data is:** `%APPDATA%\com.natratech.restaurant\` holds `natra.db`, `backups\` (daily Excel backups and the copy made
+before any upgrade of an existing database) and the transaction archives (the Archives page). Back this folder up.
 
-## 3. Neon database
+## Sync between computers (optional)
+Each computer works fully offline on its own SQLite file and queues every change in an outbox; when sync is on it pushes the outbox
+to the shared PostgreSQL database and pulls what the others did. One restaurant account is shared by all its computers.
+1. **Cloud database (owner, once):** create the PostgreSQL database, run `postgres/001` to `027` in order with `psql` as the database
+   owner, run `009_roles.sql` with the app password given on the command line, and keep the Raff CA certificate. Never use the owner
+   account in the app. Details and the rules each file enforces: `docs/OFFLINE_SYNC_PLAN.md`, `docs/SYNC_PAYLOADS.md`.
+   Tests: `postgres/tests/` (run against a scratch database, never the live one).
+2. **First computer:** Settings > Sync: host, port, database, the `natra_app` user, its password and the CA file, then test the
+   connection. The password goes into the Windows credential store, never into SQLite, logs or exports.
+3. **More computers:** on a fresh install choose *Join existing restaurant* and enter the encrypted setup code made on the first
+   computer (Settings > Sync > Create setup code), with its passphrase.
+4. The header badge and Settings > Sync show the state (offline, retrying, database out of date, storage near the 2 GB limit...).
+   The app needs schema version **27** (`REQUIRED_SCHEMA_VERSION`); apply any newer `postgres/NNN` file before using a newer build.
+   Old log rows are compacted once a day automatically.
 
-1. Sign up at [neon.tech](https://neon.tech) and create a **new project** (pick the region closest to your Render region and your users).
-2. On the project dashboard, open **Connect** and copy the **connection string**. It looks like:
-   `postgresql://user:password@ep-xxxx.neon.tech/dbname?sslmode=require`
-3. Keep `?sslmode=require` at the end. Use the pooled or direct string, either works for this app.
-4. Put it in your local `.env` as `DATABASE_URL`, then create the tables:
+## Licensing
+Each computer needs an activation key tied to its machine code.
+1. On the activation screen the app shows the **machine code**. Send a license request (online from the screen, or save the request file).
+2. The owner approves it on the licensing website, which signs a key.
+3. Press *Check approval* (also checked automatically), or paste/import the key file. The app verifies the signature, the machine code,
+   the expiry and the clock, then unlocks. A key that is tampered with, for another computer, or expired locks the app.
+4. Settings > License shows the status and expiry. Format and rules: `docs/LICENSE_FORMAT.md`. The signing key never leaves the owner.
 
-   ```bash
-   python scripts/init_db.py          # tables only
-   python scripts/init_db.py --seed   # tables + 3 sample jobs (optional)
-   ```
+## Backups
+- **Local, automatic:** a daily Excel backup and a daily transaction archive in the data folder (switch in Settings), and a copy of the database
+  before every schema upgrade.
+- **Cloud, owner's PC:** Raff keeps only 3 days, so `scripts/backup_cloud.ps1` makes a daily verified `pg_dump` into two places and
+  `scripts/restore_drill.ps1` proves a dump restores. Setup, schedule and restore: `docs/CLOUD_BACKUP.md`.
 
-   The schema is safe to run more than once. Skip `--seed` for a real launch and create your own jobs in the admin panel.
-5. Create the first admin (set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env` first):
+## Security notes
+Strict CSP; every dynamic value is escaped (audit: `docs/INNERHTML_AUDIT.md`); secrets never reach SQLite, logs, the screen or exports
+(`docs/SECRETS_AUDIT.md`, guard `scripts/check_secrets.mjs`); the cloud role can only call the sync functions, rules (closed months,
+settle once, reversals, no hard deletes) live in the database (`docs/TENANT_AUDIT.md`).
 
-   ```bash
-   python scripts/create_admin.py
-   ```
+## Documentation map
+| Need | File |
+|---|---|
+| Working rules, next task | `docs/MAIN_RULES.md`, `docs/PROGRESS.md`, `docs/TASK_BREAKDOWN.md`, `docs/SESSION_PLAN.md` |
+| Design and decisions | `docs/OFFLINE_SYNC_PLAN.md`, `docs/DECISIONS.md`, `docs/PANIC_POLICY.md`, `docs/HARD_DELETES.md` |
+| Sync and cloud | `docs/SYNC_PAYLOADS.md`, `docs/TENANT_AUDIT.md`, `docs/CLOUD_BACKUP.md` |
+| Licensing | `docs/LICENSE_FORMAT.md`, `docs/WEBSITE_INTEGRATION.md` (the website side) |
+| Security | `docs/CSP_DRAFT.md`, `docs/INNERHTML_AUDIT.md`, `docs/SECRETS_AUDIT.md` |
+| Testing and speed | `docs/BASELINE.md`, `docs/PERFORMANCE.md` |
+| Updating an installed app | `docs/UPDATE_PATH.md` |
+| Git | `docs/GIT_WORKFLOW.md` |
 
-   Running it again with the same username **resets that admin's password**.
-
-You run these scripts from your own computer against the Neon database, so nothing needs to be run on Render itself.
-
----
-
-## 4. Deploy to Render
-
-1. Push this project to a GitHub (or GitLab) repository. Confirm `.env` is **not** in it.
-2. In [Render](https://render.com), choose **New + > Web Service** and connect the repository.
-3. Use these settings:
-
-   | Setting | Value |
-   |---------|-------|
-   | Runtime | Python 3 |
-   | Build command | `pip install -r requirements.txt` |
-   | Start command | `gunicorn wsgi:app` (matches the `Procfile`) |
-   | Health check path | `/health` |
-
-4. Under **Environment**, add:
-   - `SECRET_KEY` = your generated key
-   - `DATABASE_URL` = your Neon string
-   - `SITE_URL` = your public address (use the `https://your-app.onrender.com` address first, update it when you add a custom domain)
-   - Do **not** add `FLASK_ENV`, so the app runs in production mode (secure cookies, HSTS, proxy headers).
-5. Click **Create Web Service**. When the build finishes, open the `onrender.com` address.
-6. The repo includes a `.python-version` file (3.12). Keep it: Render's default Python is newer, and pinning avoids package build failures. To override, set a `PYTHON_VERSION` environment variable (it takes precedence).
-
-### Custom domain
-
-In the service's **Settings > Custom Domains**, add your domain and create the DNS record Render shows you. Render issues the HTTPS certificate automatically. Afterwards, update `SITE_URL` to the final address so canonical links, `sitemap.xml` and social previews are correct.
-
-### Updating the site
-
-Push to your main branch. Render rebuilds and redeploys automatically (if auto-deploy is on). Changing the database structure later means editing `database/schema.sql` and re-running `init_db.py`; existing tables are not altered by `CREATE TABLE IF NOT EXISTS`, so plan any column changes as separate SQL.
-
----
-
-## 5. UptimeRobot monitoring
-
-1. Create a free account at [uptimerobot.com](https://uptimerobot.com).
-2. Click **Add New Monitor** and set:
-   - Monitor type: **HTTP(s)**
-   - Friendly name: your company name
-   - URL: `https://YOUR-DOMAIN.com/health`
-   - Monitoring interval: 5 minutes
-3. Add your email (or another alert contact) so you are notified when the site goes down.
-
-`/health` returns `{"status":"ok"}` and exposes nothing sensitive. It does not query the database, so it confirms the web app is running, not that Neon is reachable. To also watch the database, add a second monitor on `/careers`, which reads from it.
-
-**Free-tier note:** Render's free web services spin down after a period of inactivity, so the first visit after a quiet spell can take a while. Regular UptimeRobot pings generally keep the service awake, but check Render's current free-tier terms, as they can change.
-
----
-
-## 6. After going live: checklist
-
-- [ ] Open the site and click through every page on desktop and mobile
-- [ ] Log in at `/admin`, create a test job, publish it, then apply to it from the public page
-- [ ] Confirm the application appears under **Applications** and a status change saves
-- [ ] Visit `/robots.txt` and `/sitemap.xml` and confirm they show your real domain
-- [ ] Check the browser console for blocked resources (the Content-Security-Policy could not be verified visually during development)
-- [ ] Replace placeholder content in `app/content.py` (company name, phone, email, projects)
-- [ ] Delete any sample jobs you seeded
-
----
-
-## Homepage video (YouTube)
-
-Manage it in **Admin → Videos**:
-
-1. **Add video**, paste any YouTube link (watch, `youtu.be` or Shorts), give it a title and an optional short description.
-2. Thumbnail: leave the upload empty to use YouTube's own thumbnail, or upload a JPG/PNG/WebP (max 1 MB, 16:9 such as 1280×720). Custom thumbnails are stored in the database, so they survive Render redeploys.
-3. Tick **Show on homepage**. Only one video is shown at a time; featuring another replaces it. **Remove from homepage** hides the section entirely.
-
-The video loads from `youtube-nocookie.com` only after a visitor clicks play, so YouTube sets nothing until then. **If you are upgrading an existing site, run `python scripts/init_db.py` once** to create the new `videos` table (existing data is untouched).
-
----
-
-## 7. Troubleshooting
-
-| Symptom | Likely cause and fix |
-|---------|----------------------|
-| Deploy fails at start: `Set these environment variables in production` | Add the variables it names (`SECRET_KEY`, `DATABASE_URL`) in Render's Environment tab |
-| Build fails on `psycopg2` (`pg_config executable not found`, or a compile error) | Render is using a Python version your pinned `psycopg2-binary` has no prebuilt package for. Keep `.python-version` and `psycopg2-binary==2.9.11` in `requirements.txt` |
-| Connection errors (`could not connect`, SSL errors) | Check the variable name and that the string ends in `?sslmode=require` |
-| Cannot log in to the admin panel | Re-run `python scripts/create_admin.py` to reset the password. After 5 failed attempts the login is temporarily locked; wait 15 minutes |
-| Admin login works locally but not on Render | Production cookies are HTTPS-only. Use the `https://` address |
-| Video section missing on the homepage | No video is marked **On homepage** in Admin → Videos, or `init_db.py` hasn't been run since the video feature was added |
-| Forms show "400 Bad Request" | Session expired or cookies blocked. Reload the page and retry |
-| Canonical links or sitemap show the wrong address | Set `SITE_URL` in Render and redeploy |
-| First page load is slow | Free-tier spin-down, see section 5 |
-
----
-
-## Project layout
-
-```
-app/            Flask code (routes, auth, jobs, applications, videos, SEO, security)
-templates/      Jinja templates (public, admin, partials)
-static/         CSS, JS, images
-database/       schema.sql, seed.sql
-scripts/        init_db.py, create_admin.py
-Procfile        Render/gunicorn start command
-.python-version  Python version Render should use
-wsgi.py         Entry point
-```
+## License
+MIT
