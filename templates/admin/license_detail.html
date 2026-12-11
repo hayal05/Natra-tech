@@ -36,7 +36,7 @@
 <button class="btn" name="action" value="{{ 'unmark_paid' if item.paid else 'mark_paid' }}" type="submit">{{ 'Remove the "payment verified" tick' if item.paid else 'I verified the payment' }}</button>
 </form>
 
-<h2>Approve</h2>
+<h2 id="approve">Approve</h2>
 <form action="{{ url_for('admin.license_review', request_id=item.id) }}" method="post">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <label for="expires">Expiry date (optional, last day the key works, UTC)</label><input id="expires" name="expires" type="date">
@@ -66,7 +66,7 @@
 </form>
 {% endif %}
 
-{% if licenses %}<h2>Issued keys</h2>
+{% if licenses %}<h2 id="keys">Issued keys</h2>
 {% for l in licenses %}
 <div class="card" style="margin:0 0 1rem">
 <p><b>{{ 'Revoked' if l.revoked else ('Expired' if l.expires_at and l.expires_at < now_utc else 'Active') }}</b> · issued {{ l.issued_at.strftime('%d %b %Y %H:%M') }} UTC · {{ 'expires ' ~ l.expires_at.strftime('%d %b %Y') if l.expires_at else 'never expires' }} · id <code>{{ l.license_id }}</code></p>
