@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/license-portal.css', v='20261228a') }}">
+{% block license_head_extra %}{% endblock %}
+{% endblock %}
+{% block content %}
+<section class="section page-top license-portal">
+  <div class="container license-container">
+    {% block license_content %}{% endblock %}
+  </div>
+</section>
+{% endblock %}
