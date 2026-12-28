@@ -1,0 +1,137 @@
+/* Public licensing pages only. Keep the website palette and shared navigation. */
+.license-portal {
+  padding-block: calc(var(--nav-h) + clamp(1.5rem, 4vw, 3.5rem)) clamp(2rem, 5vw, 4.5rem);
+}
+.license-portal .license-container {
+  max-width: 840px;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.license-portal h1 {
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 1.12;
+}
+.license-portal h2 {
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  line-height: 1.25;
+}
+.license-portal .label { margin-bottom: .65rem; }
+.license-portal .lead {
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.65;
+  max-width: none;
+  margin-bottom: 1.5rem;
+}
+.license-portal .card {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.license-portal .card:hover { transform: none; }
+.license-portal .card > :last-child,
+.license-portal .license-form > p,
+.license-portal .license-stack > p { margin-bottom: 0; }
+.license-portal .flash { margin: 0 0 1rem; }
+.license-portal .muted { font-size: .9rem; line-height: 1.6; }
+.license-portal .muted a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.license-stack, .license-credentials {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 1.5rem);
+}
+.license-portal .license-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: end;
+}
+.license-portal .license-form > * { grid-column: 1 / -1; min-width: 0; }
+.license-portal .license-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .4rem;
+  min-width: 0;
+}
+.license-portal label {
+  margin: 0;
+  font-size: .875rem;
+  letter-spacing: .01em;
+  line-height: 1.45;
+}
+.license-portal :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: .75rem;
+  font-size: 1rem; /* Avoid focus zoom on mobile browsers. */
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
+}
+.license-portal input[type="file"] {
+  display: block;
+  overflow: hidden; /* Native filename may be long; keep it inside the control. */
+  padding: .4rem;
+}
+.license-portal input[type="file"]::file-selector-button {
+  max-width: 100%;
+  min-height: 38px;
+  margin-inline-end: .5rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.license-portal .license-code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  resize: vertical;
+}
+.license-portal .btn {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  justify-self: start;
+  padding: .75rem 1rem;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.35;
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
+}
+.license-portal .btn:hover { transform: none; }
+.license-portal .license-copy-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: .5rem;
+}
+@media (min-width: 680px) {
+  .license-portal .license-form--request {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+  .license-portal .license-form--request > .license-field:not(.license-field--wide) {
+    grid-column: auto;
+  }
+  .license-portal .btn { width: auto; }
+  .license-portal .license-copy-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .75rem;
+  }
+}
+/* Small cover displays: keep the shared brand and menu toggle in view. */
+@media (max-width: 360px) {
+  .site-header .nav { gap: .5rem; padding-inline: 1rem; }
+  .site-header .logo { gap: .35rem; font-size: .82rem; }
+  .license-portal .license-copy-row .license-code { min-height: 6rem; }
+}
