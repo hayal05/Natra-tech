@@ -59,7 +59,7 @@
     </div>
   </div>
 </section>
-{% if content.values %}
+{% if content['values'] %}
 <section class="section nt-about-values nt-about-values-v2" aria-labelledby="values-title">
   <div class="container">
     <div class="nt-about-section-intro nt-about-values-intro">
@@ -68,7 +68,7 @@
       <p class="muted">The principles behind every product, partnership, and experience.</p>
     </div>
     <div class="nt-value-grid">
-      {% for value in content.values %}
+      {% for value in content['values'] %}
       <article class="nt-value-card nt-value-card-v2">
         <span class="nt-purpose-index">{{ "%02d"|format(loop.index) }}</span>
         <h3>{{ value.title }}</h3>

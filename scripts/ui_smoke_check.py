@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
 from jinja2 import Environment, FileSystemLoader, meta
 
@@ -39,6 +40,41 @@ def check_html_balance(path: Path, source: str) -> None:
         raise AssertionError(f"{path}: unclosed tags: {stack}")
 
 
+def check_about_render(env: Environment) -> None:
+    # A template can compile yet fail at render time: content is a dict, and
+    # Jinja's dot lookup resolves "values" to dict.values instead of the JSON key.
+    template = env.get_template("about.html")
+    content = {
+        "about_title": "Built to", "about_accent": "last.",
+        "about_description": "A technology company.",
+        "about_image": "", "stats": [{"value": "50+", "label": "Projects delivered"}],
+        "mission_title": "Our mission", "mission_description": "Build useful products.",
+        "vision_title": "Our vision", "vision_description": "Set the standard.",
+        "values": [{"title": "Craft <care>", "description": "Attention to detail."},
+                   {"title": "Ownership", "description": "Take responsibility."}],
+        "cta_title": "Have something in", "cta_accent": "mind?",
+    }
+    context = {
+        "company": {"name": "Natra Technology"}, "now_year": 2026,
+        "request": SimpleNamespace(path="/about"),
+        "site_url": lambda: "http://localhost",
+        "url_for": lambda endpoint, **kwargs: "/static/" + kwargs["filename"],
+    }
+    rendered = template.render(content=content, **context)
+    assert 'id="values-title"' in rendered, "About values section missing"
+    assert rendered.count('class="nt-value-card nt-value-card-v2"') == 2
+    assert "Craft &lt;care&gt;" in rendered and "Take responsibility." in rendered
+    assert 'class="nt-about-art"' in rendered
+    assert "Projects delivered" in rendered
+
+    # Admins can remove all values/highlights or supply their own company photo.
+    empty = {**content, "values": [], "stats": [], "about_image": "/static/images/natra-logo.jpg"}
+    rendered = template.render(content=empty, **context)
+    assert 'id="values-title"' not in rendered
+    assert 'aria-label="Company highlights"' not in rendered
+    assert 'src="/static/images/natra-logo.jpg" alt="Natra Technology company photo"' in rendered
+
+
 def main() -> None:
     env = Environment(loader=FileSystemLoader(str(TEMPLATES)), autoescape=True)
     templates = sorted(TEMPLATES.rglob("*.html"))
@@ -67,8 +103,10 @@ def main() -> None:
         assert f'name="{field}"' in form, f"Application form missing {field}"
     assert 'action="/apply/{{ job.slug }}"' in form
 
+    check_about_render(env)
+
     print(f"PASS: compiled {len(templates)} Jinja templates, checked local CSS/JS assets, "
-          "navigation, HTML structure, and application safety fields.")
+          "navigation, HTML structure, application safety fields, and populated/empty About page rendering.")
 
 
 if __name__ == "__main__":
