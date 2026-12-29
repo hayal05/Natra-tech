@@ -10,18 +10,26 @@ body:has(.nt-admin-shell) .table-wrap {
 }
 body:has(.nt-admin-shell) .table {
   min-width:660px; width:100%; border-collapse:collapse;
-  font-size:.85rem; line-height:1.5;
+  font-size:.85rem; line-height:1.45;
 }
 body:has(.nt-admin-shell) .table th {
-  padding:.85rem 1rem; background:rgba(255,255,255,.025);
+  padding:.65rem 1rem; background:rgba(255,255,255,.025);
   color:var(--muted); font-weight:700; font-size:.72rem; letter-spacing:.045em;
   white-space:nowrap; text-transform:none;
 }
-body:has(.nt-admin-shell) .table td { padding:.95rem 1rem; overflow-wrap:anywhere; }
+body:has(.nt-admin-shell) .table td { padding:.7rem 1rem; overflow-wrap:anywhere; }
+/* Avoid extra blank space below secondary details in table cells. */
+body:has(.nt-admin-shell) .table td > p:last-child { margin-bottom:0; }
+/* Keep the thumbnail proportions while reducing media row height. */
+body:has(.nt-admin-shell) .table .video-thumb-sm { width:144px; height:auto; aspect-ratio:16/9; }
+/* Compact pointer-based table actions; touch controls retain their original size. */
+@media (hover:hover) and (pointer:fine) {
+  body:has(.nt-admin-shell) .table .btn { min-height:36px; padding-block:.5rem; line-height:1.3; }
+}
 body:has(.nt-admin-shell) .table tbody tr:hover { background:rgba(224,184,77,.04); }
 body:has(.nt-admin-shell) .table td a:not(.btn):hover { color:var(--gold-bright); }
 body:has(.nt-admin-shell) .table td code { display:inline-block; max-width:250px; overflow-wrap:anywhere; font-size:.78rem; }
-body:has(.nt-admin-shell) .table .actions { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem .85rem; min-width:165px; }
+body:has(.nt-admin-shell) .table .actions { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem .85rem; min-width:165px; }
 body:has(.nt-admin-shell) .table .actions a,
 body:has(.nt-admin-shell) .table .actions .link-btn { font-size:.8rem; font-weight:600; }
 body:has(.nt-admin-shell) .table .actions form { margin:0; }
